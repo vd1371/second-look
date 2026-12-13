@@ -7,6 +7,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 from .constants import ROLLING_RETURN_WINDOW
+from .performance import market_equity_curve
 
 
 def _style_axes(ax, title: str, ylabel: str) -> None:
@@ -23,15 +24,35 @@ def save_backtest_figures(
     rolling_risk: pd.DataFrame,
     stress_results: list[dict],
     figures_dir: Path,
+    *,
+    market_returns: pd.Series | None = None,
 ) -> list[str]:
     figures_dir.mkdir(parents=True, exist_ok=True)
     rel_paths: list[str] = []
     has_dates = isinstance(returns.index, pd.DatetimeIndex)
     x_equity = equity.index if has_dates else range(len(equity))
 
-    # Equity curve
+    # Equity curve (strategy vs market when available)
     fig, ax = plt.subplots(figsize=(10, 4))
-    ax.plot(x_equity, equity.values, color="#1f4e79", linewidth=1.2)
+    ax.plot(
+        x_equity,
+        equity.values,
+        color="#1f4e79",
+        linewidth=1.2,
+        label="Strategy",
+    )
+    if market_returns is not None and has_dates:
+        mkt_equity = market_equity_curve(returns.index, market_returns)
+        if mkt_equity is not None:
+            ax.plot(
+                x_equity,
+                mkt_equity.values,
+                color="#95a5a6",
+                linewidth=1.0,
+                linestyle="--",
+                label="Market",
+            )
+            ax.legend(loc="upper left", fontsize=8)
     _style_axes(ax, "Cumulative equity (growth of $1)", "Equity")
     fig.autofmt_xdate()
     fig.tight_layout()

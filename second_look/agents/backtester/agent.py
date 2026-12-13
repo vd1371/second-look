@@ -25,6 +25,7 @@ class BacktesterAgent(BaseAgent):
             self.artifact("backtest_figures_dir"),
             self.artifact("backtest_rolling_risk"),
             self.artifact("backtest_stress_tests"),
+            paper_dir=self.paper_dir,
         )
         risk = metrics.get("risk", {})
         lines = [
@@ -43,6 +44,20 @@ class BacktesterAgent(BaseAgent):
             f"| Annualized mean return | {_fmt(metrics['annualized_mean_return'])} |",
             f"| Sharpe ratio | {_fmt(metrics['sharpe_ratio'], pct=False)} |",
             f"| Max drawdown | {_fmt(metrics['max_drawdown'])} |",
+        ]
+        beta = metrics.get("beta")
+        proxy = metrics.get("market_proxy")
+        if beta is not None:
+            lines.append(
+                f"| Beta (vs market proxy) | {_fmt(beta, pct=False)} |"
+            )
+        if proxy:
+            lines.append("")
+            lines.append(
+                f"Market proxy for beta and equity-curve overlay: `{proxy}`."
+            )
+        lines.extend(
+            [
             "",
             "## Value at risk (historical, 1-day horizon)",
             "",
@@ -75,20 +90,20 @@ class BacktesterAgent(BaseAgent):
             "sample with at least five trading days). Full detail in "
             "`stress_tests.json`.",
             "",
-            "| Episode | Status | Days | Total return | Max DD | Ann. vol |",
-            "|---|---|---:|---:|---:|---:|",
-        ]
+            "| Episode | Status | Days | Total return | CAGR (annualized) |",
+            "|---|---|---:|---:|---:|",
+            ]
+        )
         for row in stress_results:
             if row.get("status") == "computed":
                 lines.append(
                     f"| {row['name']} | computed | {row['n_days']} | "
-                    f"{_fmt(row['total_return'])} | {_fmt(row['max_drawdown'])} | "
-                    f"{_fmt(row['annualized_volatility'])} |"
+                    f"{_fmt(row['total_return'])} | {_fmt(row['cagr'])} |"
                 )
             else:
                 lines.append(
                     f"| {row['name']} | insufficient data | {row.get('n_days', 0)} | "
-                    "n/a | n/a | n/a |"
+                    "n/a | n/a |"
                 )
         lines.extend(
             [

@@ -22,9 +22,10 @@ Human operators and downstream agents should treat `04_backtest_report.md` and
 
 | Input | Path | Requirements |
 |-------|------|----------------|
-| Daily strategy returns | `strategy/daily_returns.csv` | Columns `date` (parseable dates), `return` (decimal daily return). Produced by strategy agent; may already embed transaction costs. |
+| Daily strategy returns | `strategy/daily_returns.csv` | Columns `date` (parseable dates), `return` (decimal daily return). Optional `market_return` / `benchmark` column for beta and chart overlay. Produced by strategy agent; may already embed transaction costs. |
+| Market proxy (optional) | `data/SPY.csv` (etc.) | If no market column in returns CSV, close-to-close returns from the first matching file in `data/` (see `returns_io.py`). Used for `beta` and equity-curve market line only. |
 
-No other inputs. The backtester does not read the paper, fundamentals, or positions.
+The backtester does not read the paper, fundamentals, or positions beyond these paths.
 
 ---
 
@@ -69,8 +70,11 @@ Computed on the entire return series with a valid datetime index when dates are 
 | `annualized_mean_return` | `mean(returns) * 252` |
 | `sharpe_ratio` | `annualized_mean_return / annualized_volatility` (NaN if vol = 0) |
 | `max_drawdown` | Minimum of drawdown series |
+| `beta` | CAPM beta vs a **market proxy** when one is available: OLS slope of strategy daily return on market daily return (rf = 0, same as Sharpe). Omitted if no proxy. |
+| `market_proxy` | Source of market returns: optional column on `daily_returns.csv`, else first match under `data/` (`SPY.csv`, `idx_GSPC.csv`, etc.) using close-to-close returns. |
 
-Subperiod metrics for stress windows use the same formulas on slices (`period_metrics`).
+Subperiod metrics for stress windows use `period_metrics` on slices (total return, CAGR,
+`n_days` only — not max drawdown or ann. vol in the stress table).
 
 ---
 
@@ -118,8 +122,7 @@ window `[start, end]`:
 
 - Slice returns on the datetime index.
 - If fewer than `MIN_STRESS_DAYS` (5) observations: status `insufficient_data`.
-- Else: status `computed` with `total_return`, `max_drawdown`, `annualized_volatility`,
-  `cagr`, `n_days` for that slice.
+- Else: status `computed` with `total_return`, `cagr`, and `n_days` for that slice.
 
 The backtest report Markdown table lists all episodes; full JSON in `stress_tests.json`.
 
@@ -132,7 +135,8 @@ show `insufficient data`. That is expected, not a failure.
 
 Generated under `report/figures/backtest/` for inclusion in LaTeX (paths listed in
 `backtest_metrics.json` → `report_figures`, repeated in `04_backtest_report.md`).
-Typical set includes equity/drawdown and rolling risk visualizations (see `plots.py`).
+Typical set includes equity/drawdown (strategy vs market when a proxy exists), rolling
+risk visualizations, stress bar chart, and VaR breach chart (see `plots.py`).
 
 Writer agent instructions require using these paths relative to `report/report.tex`.
 
@@ -161,5 +165,6 @@ Writer agent instructions require using these paths relative to `report/report.t
 | Version | Date | Notes |
 |---------|------|-------|
 | 1.0 | (initial) | 252d year; historical VaR/CVaR 95/99; 21d rolling return; 252d rolling VaR; predefined stress windows in `stress.py`. |
+| 1.1 | 2026-12-13 | CAPM beta + market equity overlay; stress slices report total return/CAGR only; writer template adds VaR and stress sections. |
 
 When you amend analytics, add a row above and describe breaking changes.

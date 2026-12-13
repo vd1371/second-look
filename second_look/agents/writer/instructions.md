@@ -64,11 +64,14 @@ newspaper reader.
 ### Results
 
 - **Table 1**: Performance — total return, CAGR, ann. vol, ann. mean return, Sharpe,
-  max drawdown (from backtest report). Use `booktabs`.
+  max drawdown, and **beta** when the backtest report lists it (from backtest report).
+  Use `booktabs`.
 - **Table 2** (compact): Paper vs replication comparison — mirror interpreter table,
   shortened for page limit.
 - **Figures**: Include **at least two** plots from the backtest report if paths exist in
-  the backtest report's “Figures (for LaTeX report)” list. Use:
+  the backtest report's “Figures (for LaTeX report)” list. The **equity curve** figure
+  overlays strategy vs market when a market proxy was used — describe both lines in the
+  caption. Use:
 
   ```latex
   \begin{figure}[htbp]
@@ -79,11 +82,24 @@ newspaper reader.
   ```
 
   Paths are **relative to** `report/report.tex` (typically `figures/backtest/...`).
-- Brief paragraph on **stress tests**: mention 1–2 named episodes with computed returns
-  from the backtest stress table (not every row).
 
-- Optional short subsection on **risk**: VaR 95/99 and CVaR one line each; rolling VaR
-  breach count if space allows.
+### Value at Risk Analysis (required section)
+
+Fill the template `\section{Value at Risk Analysis}` — do not bury VaR only in Results.
+
+- Table or inline list: VaR 95/99 and CVaR 95/99 from the backtest report.
+- One short paragraph on **rolling historical VaR 95%**: breach count, breach rate vs 5%
+  expected, and what `var_breaches.png` shows if that figure is listed.
+- Include the VaR breaches figure when the backtest report lists it.
+
+### Historical Stress Tests (required section)
+
+Fill the template `\section{Historical Stress Tests}`.
+
+- Explain that episodes are fixed calendar windows applied to the replication sample.
+- Highlight **3–5** named episodes with **computed** status (total return and CAGR from
+  the backtest stress table); note how many windows lacked data in-sample.
+- Embed `stress_tests.png` when listed in the backtest report figures.
 
 ### Interpretation and Limitations
 
