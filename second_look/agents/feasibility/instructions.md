@@ -30,10 +30,18 @@ excerpt — do not give generic quant advice.
 
 - Can each required series be sourced from CRSP/Compustat-style equity data, free
   macro (FRED), standard futures rolls, or common ETF proxies?
-- **Yahoo Finance test**: can every required series be obtained as **daily
-  adjusted OHLCV for a public ticker** (equities, ETFs, indices such as
-  `^GSPC`, FX pairs such as `EURUSD=X`) from Yahoo Finance? The pipeline's data
-  stage downloads exactly that and nothing else.
+- **Data source test**, applied in this order:
+  1. **Yahoo Finance**: can every required series be obtained as **daily
+     adjusted OHLCV for a public ticker** (equities, ETFs, indices such as
+     `^GSPC`, FX pairs such as `EURUSD=X`)? The data stage downloads exactly
+     that and nothing else.
+  2. **Kenneth French Data Library**: does the strategy's cross-section
+     (e.g. momentum or size-BM decile portfolios) and factor set exist as
+     published library portfolios? For factor/portfolio-sort replications
+     this is usually the **better** source: it is the near-full US
+     cross-section with long history, without thousands of per-ticker
+     downloads. It still carries the library's own construction quirks —
+     say so.
 - Are **point-in-time fundamentals**, **delisted returns**, or **index membership**
   required? If yes, is that realistic without WRDS or equivalent?
 - Does the strategy need **intraday**, **options**, **short borrow**, or **credit**
@@ -115,21 +123,40 @@ Structured list:
 - **Minimum history** — start date needed to warm up signals (lookback + skip).
 - **Gaps** — what the provided `data/` folder might lack and acceptable proxies.
 
-#### `## Yahoo Finance data plan`
+#### `## Data acquisition plan`
 
-The data stage runs **only if** every required series passes the Yahoo Finance
-test above. This section is the contract for `fetch_data.py`:
+The data stage runs **only if** the final marker (below) is `yahoo` or
+`french`. This section is the contract for `fetch_data.py`. Pick the
+**highest-quality source that actually covers the strategy**: prefer
+`french` over a Yahoo proxy universe when the paper is a decile/factor sort
+that the library publishes, and prefer `yahoo` when the strategy needs
+individual stock prices the library does not provide.
+
+**If the marker will be `yahoo`:**
 
 - **Tickers** — explicit Yahoo symbols (e.g. `SPY`, `^GSPC`, `EURUSD=X`) and
   what each one represents in the strategy.
 - **Date range** — `START` (earliest date needed to warm up all lookbacks) and
   `END` (explicit date or "today"). Prefer a few extra months before the paper's
   sample for signal warm-up.
-- **Not available on Yahoo** — if any required series fails the Yahoo test
-  (options chains, point-in-time fundamentals, index membership history, short
-  borrow rates, intraday bars, proprietary datasets), list it here and set the
-  final marker to `data_source: alternative`. Do not silently substitute a
-  unrelated ticker and still claim `yahoo`.
+
+**If the marker will be `french`:**
+
+- **Library portfolios** — the exact library dataset names and filenames
+  (e.g. `10_Portfolios_Prior_12_2` daily decile returns, monthly
+  `F-F_Research_Data_Factors`), and which columns map to the paper's legs
+  (e.g. WML high leg = `Hi 10`, low leg = `Lo 10`).
+- **Mapping to the strategy** — how the MVP builds the paper's signals from
+  these portfolios (e.g. decile WML plus a panic/CWML switch on market
+  factors). If the paper needs something the library does not publish
+  (per-stock vol scaling, CRSP share codes), say what is lost.
+- **Sample period** — the span to keep, and the warm-up margin.
+
+**Neither works** — if any required series fails both tests (options chains,
+point-in-time fundamentals, index membership history, short borrow rates,
+intraday bars, proprietary datasets), list it here and set the final marker to
+`data_source: alternative`. Do not silently substitute an unrelated ticker or
+library portfolio and still claim `yahoo`/`french`.
 
 #### `## Key implementation risks`
 
@@ -198,8 +225,10 @@ a **default** the strategy agent should use unless the user overrides via data l
 - Do not claim replicability if the paper's main result depends on data you cannot
   map to CSV inputs.
 - Do not set `data_source: yahoo` unless **every** required series is daily
-  adjusted OHLCV for a Yahoo ticker; the pipeline halts on `alternative`, and a
-  dishonest `yahoo` produces a garbage download instead of an honest stop.
+  adjusted OHLCV for a Yahoo ticker, and do not set `french` unless the
+  required cross-section is actually published in the library; the pipeline
+  halts on `alternative`, and a dishonest marker produces a garbage download
+  instead of an honest stop.
 - Do not omit the **MVP** — strategy agent prompts rely on it heavily.
 
 ## Required final line (machine-readable, critical)
@@ -210,14 +239,20 @@ The **very last line** of the report must be exactly one of:
 data_source: yahoo
 ```
 
+```text
+data_source: french
+```
+
 or
 
 ```text
 data_source: alternative
 ```
 
-- `yahoo` — the Yahoo Finance data plan above is complete and sufficient; the
-  pipeline proceeds to download data automatically.
+- `yahoo` — the plan's ticker list is complete and sufficient; the pipeline
+  downloads daily adjusted OHLCV automatically.
+- `french` — the named Kenneth French library files are complete and
+  sufficient; the pipeline downloads and parses them automatically.
 - `alternative` — the paper requires data Yahoo Finance cannot provide; the
   pipeline **stops** before the data stage. Explain what is missing in the
   plan section so a human can decide how to proceed.

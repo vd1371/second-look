@@ -57,9 +57,10 @@ def _gate_on_data_source(paper_dir: Path, pipeline_log) -> None:
         )
         raise RuntimeError(
             "The feasibility report concluded this paper requires data Yahoo "
-            "Finance cannot provide (data_source: alternative). The pipeline "
-            "stopped before data acquisition. See 02_feasibility.md, section "
-            "'Yahoo Finance data plan', for what is missing."
+            "Finance and the Kenneth French Data Library cannot provide "
+            "(data_source: alternative). The pipeline stopped before data "
+            "acquisition. See 02_feasibility.md, section 'Data acquisition "
+            "plan', for what is missing."
         )
     if source == "unknown":
         pipeline_log.warning(

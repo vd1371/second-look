@@ -24,8 +24,19 @@ with **current working directory** set to the folder containing `strategy.py`
 - **Paper summary** — implementation blueprint from the reader.
 - **Feasibility report** — verdict, simplifications, and especially the **MVP** steps.
 - **Data directory listing** — each `*.csv` filename and its column headers.
-  (These are Yahoo Finance adjusted daily OHLCV files: `date`, `open`, `high`,
-  `low`, `close`, `volume`, one file per ticker.)
+
+The data layout depends on the feasibility plan's `data_source`:
+
+- **`yahoo`** — adjusted daily OHLCV per ticker: `date`, `open`, `high`,
+  `low`, `close`, `volume`, one CSV per ticker.
+- **`french`** — Kenneth French library portfolios: `french_deciles_daily.csv`
+  (`date`, `d1`…`d10`, decimal daily decile returns, `d10` = high momentum
+  leg for prior 12–2 sorts) and `ff_factors_monthly.csv` (`date` as `YYYY-MM`,
+  `mkt_rf`, `smb`, `hml`, `rf`, decimal monthly values). Build the paper's
+  signals from these portfolios per the MVP (e.g. decile WML plus any CWML
+  panic switch on `mkt_rf`/`rf`); if the MVP needs daily portfolio returns,
+  use the daily deciles directly. Respect the feasibility report's labeling
+  requirements (e.g. library construction quirks) in your docstring.
 
 You must implement the **MVP**, not every robustness check in the paper. Honor
 **What to simplify** and **Open decisions** from the feasibility report unless

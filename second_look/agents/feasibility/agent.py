@@ -5,7 +5,9 @@ import re
 from ...llm import call_llm
 from ..base import BaseAgent
 
-DATA_SOURCE_RE = re.compile(r"data_source:\s*(yahoo|alternative)", re.IGNORECASE)
+DATA_SOURCE_RE = re.compile(
+    r"data_source:\s*(yahoo|french|alternative)", re.IGNORECASE
+)
 
 
 def feasibility_data_source(paper_dir):
@@ -13,8 +15,8 @@ def feasibility_data_source(paper_dir):
 
     Reads the ``data_source:`` marker from the **last non-empty line** of
     ``02_feasibility.md`` (the instructions require it there) and returns
-    ``"yahoo"``, ``"alternative"``, or ``"unknown"``. Prose mentions of the
-    marker earlier in the report are ignored.
+    ``"yahoo"``, ``"french"``, ``"alternative"``, or ``"unknown"``. Prose
+    mentions of the marker earlier in the report are ignored.
     """
     path = paper_dir / "02_feasibility.md"
     if not path.exists():
@@ -46,6 +48,7 @@ class FeasibilityAgent(BaseAgent):
         if not DATA_SOURCE_RE.search(report):
             raise RuntimeError(
                 "feasibility report is missing the required final line "
-                "'data_source: yahoo' or 'data_source: alternative'"
+                "'data_source: yahoo', 'data_source: french', or "
+                "'data_source: alternative'"
             )
         return f"feasibility report written to {path.name}"

@@ -37,6 +37,11 @@ into `data/`. If the paper needs data Yahoo cannot provide
 downloading anything and tells you what is missing. You can still drop your own
 CSVs (with a `date` column) into `papers/<slug>/data/` and run the later stages.
 
+For portfolio-sort papers the feasibility agent may instead select
+`data_source: french`, which downloads the Kenneth French Data Library files
+(e.g. momentum deciles and FF factors) — the near-full US cross-section with
+long history, preferred over a survivorship-biased Yahoo proxy universe.
+
 Results land in `papers/<slug>/` — see `papers/README.md` for the layout.
 
 ## Checkpointing
