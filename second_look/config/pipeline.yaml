@@ -1,0 +1,15 @@
+# Orchestration config. Stages run in the listed order.
+stages:
+  - reader
+  - feasibility
+  - data
+  - strategy
+  - backtester
+  - interpreter
+  - writer
+
+# Max characters of extracted paper text fed to the LLM per agent.
+paper_text_limit: 60000
+
+# LaTeX engine used by the writer agent to compile report.pdf.
+latex_engine: pdflatex
