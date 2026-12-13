@@ -1,0 +1,79 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "second-look"
+version = "0.1.0"
+description = "Multi-agent platform for replicating quant finance papers"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "structlog>=24.0",
+    "zai-sdk>=0.2",
+    "numpy>=1.24",
+    "matplotlib>=3.8",
+    "pandas>=2.0",
+    "pypdf>=4.0",
+    "yfinance>=0.2",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.2.4",
+]
+
+[project.scripts]
+second-look = "second_look.cli:main"
+
+[dependency-groups]
+dev = [
+    "pandas-stubs>=2.2",
+    "pyright>=1.1.390",
+    "pytest>=8.3",
+    "ruff>=0.8",
+    "types-PyYAML>=6.0",
+]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["second_look*"]
+
+[tool.setuptools.package-data]
+second_look = ["config/*.yaml", "templates/*.tex"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 88
+src = ["second_look"]
+
+[tool.ruff.lint]
+select = [
+    "E",      # pycodestyle errors
+    "W",      # pycodestyle warnings
+    "F",      # Pyflakes
+    "I",      # isort
+    "UP",     # pyupgrade
+    "B",      # flake8-bugbear
+    "SIM",    # flake8-simplify
+    "RUF",    # Ruff-specific
+    "PLC0415",  # imports must be at module top level
+]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["second_look"]
+
+[tool.pyright]
+include = ["second_look"]
+exclude = ["**/__pycache__"]
+pythonVersion = "3.10"
+typeCheckingMode = "standard"
+reportMissingTypeStubs = false
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = ["-ra"]
