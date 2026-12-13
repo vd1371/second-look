@@ -222,8 +222,8 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-!papers/README.md
 papers/*
+!papers/README.md
 
 # Ephemeral dirs from agent subprocesses
 tmp*/
